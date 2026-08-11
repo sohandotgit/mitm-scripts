@@ -40,6 +40,32 @@ your-project/
     └── ...
 ```
 
+## Importing from a HAR File
+
+Already have a HAR capture (from Chrome DevTools, Charles, etc.)? Generate the CSV mapping and response files automatically:
+
+```bash
+python import_har.py capture.har
+```
+
+This creates:
+- `har_mocks.csv` - URL mapping generated from the HAR
+- `har_responses/` - JSON response bodies extracted from the HAR
+
+Only entries with valid JSON response bodies are imported; other content types (HTML, JS, images, etc.) are skipped. If the same URL path appears multiple times, the last occurrence wins.
+
+Custom paths:
+
+```bash
+python import_har.py capture.har --output-dir responses --csv-path api_mocks.csv
+```
+
+Then run the proxy against the generated files:
+
+```bash
+mitmproxy -s mock_addon.py --set mock_csv_path=har_mocks.csv --set mock_files_dir=har_responses
+```
+
 ## Configuration
 
 ### CSV Mapping File
